@@ -5,9 +5,10 @@ import android.content.Intent
 import android.graphics.Color
 import android.widget.RemoteViews
 import android.widget.RemoteViewsService
-import java.time.Instant
+import java.time.OffsetDateTime
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
+import java.util.Locale
 import java.util.concurrent.TimeUnit
 
 class GotifyWidgetService : RemoteViewsService() {
@@ -21,7 +22,7 @@ private class GotifyRemoteViewsFactory(
 ) : RemoteViewsService.RemoteViewsFactory {
 
     private var items: List<GotifyMessage> = emptyList()
-    private val timeFormatter = DateTimeFormatter.ofPattern("MMM d, HH:mm")
+    private val timeFormatter = DateTimeFormatter.ofPattern("MMM d, h:mm a", Locale.getDefault())
         .withZone(ZoneId.systemDefault())
 
     override fun onCreate() {
@@ -74,14 +75,16 @@ private class GotifyRemoteViewsFactory(
     private fun formatRelativeTime(isoDate: String): String {
         if (isoDate.isBlank()) return ""
         return runCatching {
-            val instant = Instant.parse(isoDate)
+            val instant = OffsetDateTime.parse(isoDate).toInstant()
             val diffMillis = (System.currentTimeMillis() - instant.toEpochMilli()).coerceAtLeast(0L)
             val mins = TimeUnit.MILLISECONDS.toMinutes(diffMillis)
             val hours = TimeUnit.MILLISECONDS.toHours(diffMillis)
+            val days = TimeUnit.MILLISECONDS.toDays(diffMillis)
             when {
                 mins < 1 -> "now"
-                mins < 60 -> "${mins}m"
-                hours < 24 -> "${hours}h"
+                mins < 60 -> "${mins}m ago"
+                hours < 24 -> "${hours}h ago"
+                days < 7 -> "${days}d ago"
                 else -> timeFormatter.format(instant)
             }
         }.getOrDefault(isoDate.take(10))
