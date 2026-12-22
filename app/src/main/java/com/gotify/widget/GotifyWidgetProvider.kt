@@ -151,8 +151,9 @@ class GotifyWidgetProvider : AppWidgetProvider() {
             if (error.isNotBlank()) return "Sync error"
             val lastSync = GotifyPrefs.getLastSyncTime(context)
             if (lastSync <= 0L) return "Waiting to sync"
-            val timeText = SimpleDateFormat("HH:mm", Locale.getDefault()).format(Date(lastSync))
+            val timeText = SimpleDateFormat("h:mm a", Locale.getDefault()).format(Date(lastSync))
             return "Updated $timeText"
         }
+
     }
 }
