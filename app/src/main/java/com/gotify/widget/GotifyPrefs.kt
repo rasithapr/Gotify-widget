@@ -45,7 +45,7 @@ object GotifyPrefs {
         prefs(context).getInt(KEY_MESSAGE_LIMIT, 25)
 
     fun getRefreshMinutes(context: Context): Long =
-        prefs(context).getLong(KEY_REFRESH_MINUTES, 15L)
+        prefs(context).getLong(KEY_REFRESH_MINUTES, 1L)
 
     fun isConfigured(context: Context): Boolean =
         getServerUrl(context).isNotBlank() && getClientToken(context).isNotBlank()
