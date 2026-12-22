@@ -13,6 +13,7 @@ object GotifyPrefs {
     private const val KEY_CACHED_MESSAGES = "cached_messages"
     private const val KEY_LAST_SYNC_TIME = "last_sync_time"
     private const val KEY_LAST_ERROR = "last_error"
+    private const val KEY_LAST_CLEARED_ID = "last_cleared_id"
 
     private fun prefs(context: Context) =
         context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
@@ -30,6 +31,7 @@ object GotifyPrefs {
             .putString(KEY_CLIENT_TOKEN, clientToken.trim())
             .putInt(KEY_MESSAGE_LIMIT, messageLimit.coerceIn(5, 100))
             .putLong(KEY_REFRESH_MINUTES, refreshMinutes.coerceAtLeast(15L))
+            .putLong(KEY_LAST_CLEARED_ID, 0L)
             .apply()
     }
 
@@ -49,8 +51,11 @@ object GotifyPrefs {
         getServerUrl(context).isNotBlank() && getClientToken(context).isNotBlank()
 
     fun saveMessages(context: Context, messages: List<GotifyMessage>) {
+        val lastClearedId = prefs(context).getLong(KEY_LAST_CLEARED_ID, 0L)
+        val filtered = messages.filter { it.id > lastClearedId }
+
         val array = JSONArray()
-        for (item in messages) {
+        for (item in filtered) {
             val obj = JSONObject().apply {
                 put("id", item.id)
                 put("appId", item.appId)
@@ -65,6 +70,16 @@ object GotifyPrefs {
         prefs(context).edit()
             .putString(KEY_CACHED_MESSAGES, array.toString())
             .putLong(KEY_LAST_SYNC_TIME, System.currentTimeMillis())
+            .putString(KEY_LAST_ERROR, "")
+            .apply()
+    }
+
+    fun clearMessages(context: Context) {
+        val currentMaxId = getCachedMessages(context).maxOfOrNull { it.id } ?: 0L
+        val previousMaxId = prefs(context).getLong(KEY_LAST_CLEARED_ID, 0L)
+        prefs(context).edit()
+            .putString(KEY_CACHED_MESSAGES, "[]")
+            .putLong(KEY_LAST_CLEARED_ID, maxOf(currentMaxId, previousMaxId))
             .putString(KEY_LAST_ERROR, "")
             .apply()
     }
