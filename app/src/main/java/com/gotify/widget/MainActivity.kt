@@ -57,7 +57,7 @@ class MainActivity : AppCompatActivity() {
         val url = binding.inputServerUrl.text?.toString()?.trim()?.trimEnd('/').orEmpty()
         val token = binding.inputClientToken.text?.toString()?.trim().orEmpty()
         val limit = binding.inputMessageLimit.text?.toString()?.toIntOrNull() ?: 25
-        val refreshMinutes = binding.inputRefreshMinutes.text?.toString()?.toLongOrNull() ?: 15L
+        val refreshMinutes = binding.inputRefreshMinutes.text?.toString()?.toLongOrNull() ?: 2L
 
         if (url.isBlank() || (!url.startsWith("http://") && !url.startsWith("https://"))) {
             showStatus("Server URL must start with http:// or https://", isError = true)
