@@ -86,16 +86,6 @@ private class GotifyRemoteViewsFactory(
                 hours < 24 -> "${hours}h ago"
                 days < 7 -> "${days}d ago"
                 else -> timeFormatter.format(instant)
-
-        private fun buildSubtitle(context: Context): String {
-            if (!GotifyPrefs.isConfigured(context)) return "Not configured"
-            val error = GotifyPrefs.getLastError(context)
-            if (error.isNotBlank()) return "Sync error"
-            val lastSync = GotifyPrefs.getLastSyncTime(context)
-            if (lastSync <= 0L) return "Waiting to sync"
-            val timeText = SimpleDateFormat("h:mm a", Locale.getDefault()).format(Date(lastSync))
-            return "Updated $timeText"
-        }
   
             }
         }.getOrDefault(isoDate.take(10))
