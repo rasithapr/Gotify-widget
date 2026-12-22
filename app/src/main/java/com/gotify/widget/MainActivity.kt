@@ -69,6 +69,7 @@ class MainActivity : AppCompatActivity() {
         }
 
         GotifyPrefs.saveConfig(this, url, token, limit, refreshMinutes)
+        GotifyWebSocketService.start(this)
         GotifySyncWorker.schedulePeriodic(this, refreshMinutes)
 
         binding.btnSaveAndSync.isEnabled = false
