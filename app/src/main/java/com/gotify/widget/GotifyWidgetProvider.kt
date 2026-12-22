@@ -23,6 +23,7 @@ class GotifyWidgetProvider : AppWidgetProvider() {
             updateWidget(context, appWidgetManager, appWidgetId)
         }
         if (GotifyPrefs.isConfigured(context)) {
+            GotifyWebSocketService.start(context)
             GotifySyncWorker.schedulePeriodic(context, GotifyPrefs.getRefreshMinutes(context))
             GotifySyncWorker.enqueueImmediate(context)
         }
@@ -31,6 +32,7 @@ class GotifyWidgetProvider : AppWidgetProvider() {
     override fun onDisabled(context: Context) {
         super.onDisabled(context)
         GotifySyncWorker.cancelShortAlarm(context)
+        GotifyWebSocketService.stop(context)
     }
 
     override fun onReceive(context: Context, intent: Intent) {
