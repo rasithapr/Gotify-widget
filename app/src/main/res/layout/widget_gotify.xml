@@ -38,9 +38,19 @@
         </LinearLayout>
 
         <ImageButton
+            android:id="@+id/btn_clear"
+            android:layout_width="34dp"
+            android:layout_height="34dp"
+            android:background="?android:attr/selectableItemBackgroundBorderless"
+            android:contentDescription="Clear notifications"
+            android:padding="6dp"
+            android:src="@drawable/ic_clear" />
+
+        <ImageButton
             android:id="@+id/btn_refresh"
             android:layout_width="34dp"
             android:layout_height="34dp"
+            android:layout_marginStart="4dp"
             android:background="?android:attr/selectableItemBackgroundBorderless"
             android:contentDescription="@string/cd_refresh"
             android:padding="6dp"
