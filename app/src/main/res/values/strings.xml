@@ -1,0 +1,16 @@
+<resources>
+    <string name="app_name">Gotify Widget</string>
+    <string name="widget_name">Gotify Notifications</string>
+    <string name="widget_header">Gotify Feed</string>
+    <string name="setup_subtitle">Connect your Gotify server to display a scrollable notification list on your home screen.</string>
+    <string name="hint_server_url">Gotify Server URL</string>
+    <string name="hint_client_token">Client Token</string>
+    <string name="hint_limit">Max messages (5-100)</string>
+    <string name="hint_refresh_minutes">Sync interval (min 15)</string>
+    <string name="action_save_sync">Save &amp; Sync Widget</string>
+    <string name="action_open_server">Open Gotify Web UI</string>
+    <string name="cd_refresh">Refresh notifications</string>
+    <string name="cd_settings">Open widget settings</string>
+    <string name="empty_default">No notifications yet.</string>
+    <string name="token_help">Tip: Use a Client Token (not an App Token). Create one in your Gotify web UI under Clients → Create Client.</string>
+</resources>

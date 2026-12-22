@@ -1,0 +1,13 @@
+<resources>
+    <color name="brand_accent">#0288D1</color>
+    <color name="surface_bg">#F5F7FA</color>
+    <color name="widget_background">#F2FFFFFF</color>
+    <color name="widget_stroke">#1A000000</color>
+    <color name="widget_item_background">#F1F5F9</color>
+    <color name="text_primary">#0F172A</color>
+    <color name="text_secondary">#475569</color>
+    <color name="status_ok_bg">#E0F2FE</color>
+    <color name="status_ok_fg">#0369A1</color>
+    <color name="status_error_bg">#FEE2E2</color>
+    <color name="status_error_fg">#B91C1C</color>
+</resources>
