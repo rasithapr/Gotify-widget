@@ -34,6 +34,10 @@ class GotifyWidgetProvider : AppWidgetProvider() {
             ACTION_REFRESH -> {
                 GotifySyncWorker.enqueueImmediate(context)
             }
+            ACTION_CLEAR -> {
+                GotifyPrefs.clearMessages(context)
+                refreshAllWidgets(context)
+            }
             ACTION_ITEM_CLICK -> {
                 val serverUrl = GotifyPrefs.getServerUrl(context)
                 val targetIntent = if (serverUrl.isNotBlank()) {
@@ -52,6 +56,7 @@ class GotifyWidgetProvider : AppWidgetProvider() {
 
     companion object {
         const val ACTION_REFRESH = "com.gotify.widget.ACTION_REFRESH"
+        const val ACTION_CLEAR = "com.gotify.widget.ACTION_CLEAR"
         const val ACTION_ITEM_CLICK = "com.gotify.widget.ACTION_ITEM_CLICK"
 
         fun updateWidget(
@@ -79,6 +84,18 @@ class GotifyWidgetProvider : AppWidgetProvider() {
                 "Tap the gear icon to set your Gotify server URL & token."
             }
             views.setTextViewText(R.id.widget_empty_view, emptyMessage)
+
+            // Clear button broadcast
+            val clearIntent = Intent(context, GotifyWidgetProvider::class.java).apply {
+                action = ACTION_CLEAR
+            }
+            val clearPending = PendingIntent.getBroadcast(
+                context,
+                appWidgetId + 3000,
+                clearIntent,
+                PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+            )
+            views.setOnClickPendingIntent(R.id.btn_clear, clearPending)
 
             // Refresh button broadcast
             val refreshIntent = Intent(context, GotifyWidgetProvider::class.java).apply {
