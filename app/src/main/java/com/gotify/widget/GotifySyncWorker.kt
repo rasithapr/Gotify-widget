@@ -47,7 +47,6 @@ class GotifySyncWorker(
             }
         }
 
-        // Re-arm the next short-interval alarm if configured under 15 minutes
         val interval = GotifyPrefs.getRefreshMinutes(applicationContext)
         if (interval < 15L) {
             scheduleShortAlarm(applicationContext, interval)
@@ -76,7 +75,7 @@ class GotifySyncWorker(
         }
 
         fun schedulePeriodic(context: Context, intervalMinutes: Long) {
-            val safeMinutes = intervalMinutes.coerceAtLeast(2L)
+            val safeMinutes = intervalMinutes.coerceAtLeast(1L)
             if (safeMinutes < 15L) {
                 WorkManager.getInstance(context).cancelUniqueWork(PERIODIC_WORK_NAME)
                 scheduleShortAlarm(context, safeMinutes)
@@ -101,7 +100,7 @@ class GotifySyncWorker(
         fun scheduleShortAlarm(context: Context, intervalMinutes: Long) {
             val alarmManager = context.getSystemService(Context.ALARM_SERVICE) as AlarmManager
             val pending = alarmPendingIntent(context)
-            val triggerAt = SystemClock.elapsedRealtime() + TimeUnit.MINUTES.toMillis(intervalMinutes.coerceAtLeast(2L))
+            val triggerAt = SystemClock.elapsedRealtime() + TimeUnit.MINUTES.toMillis(intervalMinutes.coerceAtLeast(1L))
 
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S && !alarmManager.canScheduleExactAlarms()) {
                 alarmManager.setAndAllowWhileIdle(AlarmManager.ELAPSED_REALTIME_WAKEUP, triggerAt, pending)
