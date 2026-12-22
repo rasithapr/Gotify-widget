@@ -30,7 +30,7 @@ object GotifyPrefs {
             .putString(KEY_SERVER_URL, cleanUrl)
             .putString(KEY_CLIENT_TOKEN, clientToken.trim())
             .putInt(KEY_MESSAGE_LIMIT, messageLimit.coerceIn(5, 100))
-            .putLong(KEY_REFRESH_MINUTES, refreshMinutes.coerceAtLeast(15L))
+            .putLong(KEY_REFRESH_MINUTES, refreshMinutes.coerceAtLeast(1L))
             .putLong(KEY_LAST_CLEARED_ID, 0L)
             .apply()
     }
