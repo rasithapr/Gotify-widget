@@ -28,6 +28,11 @@ class GotifyWidgetProvider : AppWidgetProvider() {
         }
     }
 
+    override fun onDisabled(context: Context) {
+        super.onDisabled(context)
+        GotifySyncWorker.cancelShortAlarm(context)
+    }
+
     override fun onReceive(context: Context, intent: Intent) {
         super.onReceive(context, intent)
         when (intent.action) {
@@ -69,7 +74,6 @@ class GotifyWidgetProvider : AppWidgetProvider() {
             val subtitle = buildSubtitle(context)
             views.setTextViewText(R.id.widget_subtitle, subtitle)
 
-            // RemoteViewsService adapter for scrollable ListView
             val serviceIntent = Intent(context, GotifyWidgetService::class.java).apply {
                 putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, appWidgetId)
                 data = Uri.parse(toUri(Intent.URI_INTENT_SCHEME))
@@ -85,7 +89,6 @@ class GotifyWidgetProvider : AppWidgetProvider() {
             }
             views.setTextViewText(R.id.widget_empty_view, emptyMessage)
 
-            // Clear button broadcast
             val clearIntent = Intent(context, GotifyWidgetProvider::class.java).apply {
                 action = ACTION_CLEAR
             }
@@ -97,7 +100,6 @@ class GotifyWidgetProvider : AppWidgetProvider() {
             )
             views.setOnClickPendingIntent(R.id.btn_clear, clearPending)
 
-            // Refresh button broadcast
             val refreshIntent = Intent(context, GotifyWidgetProvider::class.java).apply {
                 action = ACTION_REFRESH
             }
@@ -109,7 +111,6 @@ class GotifyWidgetProvider : AppWidgetProvider() {
             )
             views.setOnClickPendingIntent(R.id.btn_refresh, refreshPending)
 
-            // Settings button opens MainActivity
             val settingsIntent = Intent(context, MainActivity::class.java)
             val settingsPending = PendingIntent.getActivity(
                 context,
@@ -119,7 +120,6 @@ class GotifyWidgetProvider : AppWidgetProvider() {
             )
             views.setOnClickPendingIntent(R.id.btn_settings, settingsPending)
 
-            // Explicit PendingIntent template for scrollable item clicks (Android 14+ safe)
             val itemClickIntent = Intent(context, GotifyWidgetProvider::class.java).apply {
                 action = ACTION_ITEM_CLICK
             }
@@ -154,6 +154,5 @@ class GotifyWidgetProvider : AppWidgetProvider() {
             val timeText = SimpleDateFormat("h:mm a", Locale.getDefault()).format(Date(lastSync))
             return "Updated $timeText"
         }
-
     }
 }
