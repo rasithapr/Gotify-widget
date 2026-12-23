@@ -31,7 +31,7 @@ class GotifyWidgetProvider : AppWidgetProvider() {
 
     override fun onDisabled(context: Context) {
         super.onDisabled(context)
-        GotifySyncWorker.cancelShortAlarm(context)
+        GotifySyncWorker.cancelLegacyAlarm(context)
         GotifyWebSocketService.stop(context)
     }
 
