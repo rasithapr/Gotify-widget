@@ -1,6 +1,9 @@
 package com.gotify.widget
 
+import android.content.Intent
+import android.net.Uri
 import android.os.Bundle
+import android.view.View
 import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
 import androidx.lifecycle.lifecycleScope
@@ -20,18 +23,22 @@ class MainActivity : AppCompatActivity() {
 
         loadExistingConfig()
 
-        binding.btnSaveAndTest.setOnClickListener {
+        binding.btnSaveAndSync.setOnClickListener {
             saveAndTestConnection()
         }
 
-        binding.btnForceRefresh.setOnClickListener {
-            if (!GotifyPrefs.isConfigured(this)) {
-                Toast.makeText(this, "Save your server URL and token first.", Toast.LENGTH_SHORT).show()
-                return@setOnClickListener
+        binding.btnOpenServer.setOnClickListener {
+            val url = binding.inputServerUrl.text?.toString().orEmpty().trim()
+                .ifBlank { GotifyPrefs.getServerUrl(this) }
+            if (url.startsWith("http://") || url.startsWith("https://")) {
+                runCatching {
+                    startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url)))
+                }.onFailure {
+                    Toast.makeText(this, "Could not open browser.", Toast.LENGTH_SHORT).show()
+                }
+            } else {
+                Toast.makeText(this, "Enter a valid server URL first.", Toast.LENGTH_SHORT).show()
             }
-            GotifyWebSocketService.start(this)
-            GotifySyncWorker.enqueueImmediate(this)
-            Toast.makeText(this, "Widget refresh queued.", Toast.LENGTH_SHORT).show()
         }
     }
 
@@ -49,11 +56,11 @@ class MainActivity : AppCompatActivity() {
         val refreshMinutes = binding.inputRefreshMinutes.text?.toString()?.toLongOrNull() ?: 15L
 
         if (url.isBlank() || (!url.startsWith("http://") && !url.startsWith("https://"))) {
-            binding.textStatus.text = "Enter a valid http:// or https:// Gotify URL."
+            showStatus("Enter a valid http:// or https:// Gotify URL.")
             return
         }
         if (token.isBlank()) {
-            binding.textStatus.text = "Enter a valid Gotify client token."
+            showStatus("Enter a valid Gotify client token.")
             return
         }
 
@@ -61,28 +68,32 @@ class MainActivity : AppCompatActivity() {
         GotifyWebSocketService.start(this)
         GotifySyncWorker.schedulePeriodic(this, refreshMinutes)
 
-        binding.btnSaveAndTest.isEnabled = false
-        binding.textStatus.text = "Testing connection to $url..."
+        binding.btnSaveAndSync.isEnabled = false
+        showStatus("Testing connection to $url...")
 
         lifecycleScope.launch {
             val result = withContext(Dispatchers.IO) {
                 GotifyApiClient.fetchMessages(url, token, limit)
             }
-            binding.btnSaveAndTest.isEnabled = true
+            binding.btnSaveAndSync.isEnabled = true
 
             when (result) {
                 is FetchResult.Success -> {
                     GotifyPrefs.saveMessages(this@MainActivity, result.messages)
                     GotifyWidgetProvider.refreshAllWidgets(this@MainActivity)
-                    binding.textStatus.text =
-                        "Connected! Loaded ${result.messages.size} notifications and updated widget."
+                    showStatus("Connected! Loaded ${result.messages.size} notifications and updated widget.")
                 }
                 is FetchResult.Error -> {
                     GotifyPrefs.saveLastError(this@MainActivity, result.reason)
                     GotifyWidgetProvider.refreshAllWidgets(this@MainActivity)
-                    binding.textStatus.text = "Connection failed: ${result.reason}"
+                    showStatus("Connection failed: ${result.reason}")
                 }
             }
         }
+    }
+
+    private fun showStatus(message: String) {
+        binding.statusCard.visibility = View.VISIBLE
+        binding.statusText.text = message
     }
 }
