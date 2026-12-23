@@ -70,7 +70,7 @@ class GotifyWebSocketService : Service() {
         webSocket = client.newWebSocket(request, object : WebSocketListener() {
             override fun onOpen(webSocket: WebSocket, response: Response) {
                 updateNotification("Connected • Real-time sync active")
-                GotifySyncWorker.enqueueImmediate(applicationContext)
+                
             }
 
             override fun onMessage(webSocket: WebSocket, text: String) {
